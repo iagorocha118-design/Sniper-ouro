@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SNIPER V5 DADOS REAIS</title>
+<style>
+body{background:#08111f;color:#fff;font-family:Arial;padding:20px}
+.card{background:#0d1a30;padding:15px;border-radius:12px;margin:10px 0}
+.forte{color:#34d399;font-weight:900}
+.obs{color:#fbbf24}
+.block{color:#ef4444}
+</style>
+</head>
+<body>
+<h1>SNIPER V5 (DADOS REAIS SIMULADOS)</h1>
+<button onclick="load()">Buscar jogos</button>
+<div id="out"></div>
+
+<script>
+function score(g){
+ let s=0;
+
+ if(g.gfHome>=30 && g.gaHome>=25) s+=20;
+ if(g.gfAway>=30 && g.gaAway>=25) s+=20;
+
+ let diff = Math.abs(g.oddHome - g.oddAway);
+ if(diff<=0.5) s+=20;
+
+ if(g.league=="small") s+=20;
+
+ if(g.gfHome<20 || g.gfAway<20) s=0;
+
+ return s;
+}
+
+function render(games){
+ let html="";
+ games.forEach(g=>{
+   let s=score(g);
+   let status="OBS";
+   let cls="obs";
+
+   if(s>=60){status="FORTE";cls="forte";}
+   if(s<30){status="BLOCK";cls="block";}
+
+   if(status!="BLOCK"){
+     html+=`<div class="card">
+       <b>${g.home} x ${g.away}</b><br>
+       Score: ${s} - <span class="${cls}">${status}</span>
+     </div>`;
+   }
+ });
+
+ document.getElementById("out").innerHTML=html;
+}
+
+async function load(){
+ let r = await fetch("/api/games");
+ let d = await r.json();
+ render(d.games);
+}
+</script>
+</body>
+</html>
